@@ -1,0 +1,108 @@
+menu "M5 Timer Camera Configuration"
+
+    menu "WiFi Configuration"
+        config WIFI_SSID
+            string "WiFi SSID"
+            default "myssid"
+            help
+                SSID (network name) to connect to.
+
+        config WIFI_PASSWORD
+            string "WiFi Password"
+            default "mypassword"
+            help
+                WiFi password (WPA or WPA2) to use.
+
+        config WIFI_MAXIMUM_RETRY
+            int "Maximum retry"
+            default 5
+            help
+                Maximum number of retries before giving up.
+    endmenu
+
+    menu "Image Server Configuration"
+        config IMAGE_SERVER_URL
+            string "Image Server URL"
+            default "http://192.168.1.100:5176"
+            help
+                URL of the image server (e.g., http://192.168.1.100:5176)
+
+        config IMAGE_SERVER_API_KEY
+            string "API Key"
+            default "imgsvr_test123456789"
+            help
+                API key for authenticating with the image server.
+
+        config IMAGE_SERVER_CLIENT_ID
+            string "Client ID"
+            default ""
+            help
+                UUID of the client in the image server database.
+    endmenu
+
+    menu "Motion Detection Configuration"
+        config MOTION_THRESHOLD_MG
+            int "Motion threshold (mg)"
+            default 100
+            range 10 2000
+            help
+                Accelerometer threshold in milli-g for motion detection.
+                Lower values = more sensitive.
+
+        config MOTION_COOLDOWN_SEC
+            int "Cooldown period (seconds)"
+            default 5
+            range 1 300
+            help
+                Minimum time between captures after motion is detected.
+
+        config MOTION_USE_TIMER_POLLING
+            bool "Use timer-based polling (recommended)"
+            default y
+            help
+                Use timer-based deep sleep with periodic I2C polling instead of
+                ext0 GPIO wake. This avoids GPIO conflicts when the MPU interrupt
+                pin is shared with the I2C SCL line.
+
+                When enabled, the ESP32 wakes periodically via timer, checks the
+                MPU's motion flag via I2C, and takes a photo if motion occurred.
+
+                When disabled, uses the original ext0 wake on GPIO which may have
+                reliability issues with clone MPU chips.
+
+        config MOTION_POLL_INTERVAL_MS
+            int "Motion poll interval (milliseconds)"
+            depends on MOTION_USE_TIMER_POLLING
+            default 2000
+            range 500 30000
+            help
+                How often to wake from deep sleep and check the MPU for motion.
+                Lower values = faster response but more power consumption.
+
+                Recommended values:
+                - 1000ms: Sub-1s response, ~380uA average
+                - 2000ms: Sub-2s response, ~200uA average (recommended)
+                - 5000ms: Up to 5s delay, ~90uA average
+    endmenu
+
+    menu "Hardware Pin Configuration"
+        config I2C_SDA_GPIO
+            int "I2C SDA GPIO"
+            default 4
+            help
+                GPIO pin for I2C SDA (MPU-9250 data line)
+
+        config I2C_SCL_GPIO
+            int "I2C SCL GPIO"
+            default 13
+            help
+                GPIO pin for I2C SCL (MPU-9250 clock line, also wake signal)
+
+        config LED_GPIO
+            int "LED Flash GPIO"
+            default 2
+            help
+                GPIO pin for LED flash
+    endmenu
+
+endmenu

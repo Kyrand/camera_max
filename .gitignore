@@ -1,0 +1,23 @@
+# Build output
+build/
+sdkconfig
+sdkconfig.old
+
+# Managed components (downloaded dependencies)
+managed_components/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Python
+__pycache__/
+*.py[cod]
+.env
+
+# OS
+.DS_Store
+Thumbs.db
